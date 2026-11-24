@@ -14,7 +14,8 @@
   "zip": "94801",
   "neighborhood": "Belding Woods",
   "type": "Vacant duplex",
-  "price": 799000,
+  "price": 798500,
+  "originalPrice": 799000,
   "showPrice": true,
   "beds": "5 + bonus",
   "baths": "4",
@@ -27,7 +28,7 @@
   "stats": [
     [
       "Price",
-      "$799,000"
+      "$798,500"
     ],
     [
       "Units",
