@@ -22,6 +22,7 @@ Contact details, licenses, recent sales, reviews, and service areas live in `dat
    - `status`: `active`, `pending`, `coming`, `sold`, or `draft` (draft is hidden)
    - `photos`: `[section, caption, photo number]`; sections become gallery filters
    - `hero`: `[photo number, caption]` for the slideshow
+   - `originalPrice` is optional: after a price cut, set it to the old price and it shows struck through next to `price` (page, homepage card, storybook, brochure)
    - `units` is optional (for multi-unit properties); remove it for single-family homes
    - `video`: a YouTube/Vimeo/.mp4 link; set `"videoComingSoon": true` to show a placeholder
 4. Push. The page appears at `pandey.realty/active-listing/<slug>` and on the homepage.

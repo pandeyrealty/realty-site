@@ -15,6 +15,7 @@
   "neighborhood": "College Manor",
   "type": "Single-family home",
   "price": 898300,
+  "originalPrice": 899000,
   "showPrice": true,
   "beds": "3",
   "baths": "2",

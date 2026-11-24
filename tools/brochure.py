@@ -142,6 +142,12 @@ class Brochure:
         c.drawString(M, ph - 104, f"{L['city']}, {'California' if L['state'] == 'CA' else L['state']} {L['zip']}")
         if L.get("showPrice", True) and L.get("price"):
             c.setFillColor(GOLD); c.setFont("Display-XB", 30); c.drawString(M, ph - 146, usd(L["price"]))
+            op = L.get("originalPrice")
+            if op and op > L["price"]:  # price reduced: show the old price struck through
+                x = M + c.stringWidth(usd(L["price"]), "Display-XB", 30) + 14
+                was = usd(op); c.setFillColor(ON_NAVY_MUTED); c.setFont("Display", 17); c.drawString(x, ph - 146, was)
+                ww = c.stringWidth(was, "Display", 17); c.setStrokeColor(ON_NAVY_MUTED); c.setLineWidth(1.4); c.line(x - 1, ph - 140, x + ww + 1, ph - 140)
+                c.setFillColor(GOLD); c.setFont("Inter-Bold", 8.5); c.drawString(x + ww + 12, ph - 144, " ".join("PRICE REDUCED"))
         # stats row
         stats = [s for s in L.get("stats", []) if s[0].lower() != "price"][:5]
         y = 96; colw = (W - 2 * M) / max(1, len(stats))
@@ -270,7 +276,7 @@ class Brochure:
         top = H - 54 - 30
         self.eyebrow(c, "Property details", M, top)
         rows = [("Address", f"{L['address']}, {L['city']}, {L['state']} {L['zip']}")]
-        if L.get("showPrice", True) and L.get("price"): rows.append(("List price", usd(L["price"])))
+        if L.get("showPrice", True) and L.get("price"): rows.append(("List price", usd(L["price"]) + (f" (reduced from {usd(L['originalPrice'])})" if L.get("originalPrice", 0) > L["price"] else "")))
         for k, v in [("Property type", L.get("type")), ("Neighborhood", L.get("neighborhood")), ("Bedrooms", L.get("beds")),
                      ("Bathrooms", L.get("baths")), ("Living area", f"{L['sqft']} sq ft" if L.get("sqft") else ""),
                      ("Lot size", L.get("lot")), ("Year built", L.get("yearBuilt"))]:

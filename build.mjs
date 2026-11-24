@@ -8,6 +8,8 @@ const OUT = path.join(ROOT, "public");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const usd = (n) => "$" + Number(n).toLocaleString("en-US");
+// Price with an optional struck-through original price (set "originalPrice" in listing.json for a price reduction)
+const wasPrice = (L) => L.originalPrice && L.price && L.originalPrice > L.price ? `<s class="was" aria-label="Was ${usd(L.originalPrice)}">${usd(L.originalPrice)}</s> ` : "";
 const fill = (tpl, vars) => tpl.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
 
 const site = JSON.parse(read("data/site.json"));
@@ -146,9 +148,9 @@ for (const L of listings) {
     MORE_LISTINGS: (() => { const o = listings.filter((x) => x.status !== "sold" && x.slug !== L.slug); return o.length ? `<div class="more-l${o.length === 1 ? " one" : ""}">${o.map((x) => `<a href="${x.url}"><img src="${x.url}/photos/${esc(String(o.length === 1 ? x.videoPoster || x.hero?.[0]?.[0] || 1 : x.cardPhoto || "01.jpg").replace(/^(\d+)$/, (n) => n.padStart(2, "0") + ".jpg"))}" alt="${esc(x.address)}" loading="lazy"><div class="mb">${x.showPrice !== false && x.price ? `<b>${usd(x.price)}</b>` : ""}<span>${esc(x.address)}, ${esc(x.city)}</span><span>${esc([x.beds && x.beds + " bd", x.baths && x.baths + " ba", x.sqft && x.sqft + " sq ft"].filter(Boolean).join(" · "))}</span>${o.length === 1 && x.summary ? `<p>${esc(x.summary)}</p>` : ""}<i>View this home →</i></div></a>`).join("")}</div>` : ""; })(),
     BROCHURE_BTN: L.brochure ? `<a href="${L.brochure}" target="_blank" rel="noopener">Print brochure (PDF)</a>` : `<button type="button" onclick="window.print()">Print brochure</button>`,
     OPEN_HOUSE: L.openHouse ? `<a class="ohbar" href="#contact" data-ends="${esc(L.openHouse.ends)}">${esc(L.openHouse.text)}</a>` : "",
-    STATUS_LABEL: esc(label), PRICE_HTML: priceTxt ? `<span class="price">${priceTxt}</span>` : "",
+    STATUS_LABEL: esc(label), PRICE_HTML: priceTxt ? `<span class="price">${wasPrice(L) ? `<span class="cut">Price reduced</span>` : ""}${wasPrice(L)}${priceTxt}</span>` : "",
     PHOTO_COUNT: String(L.photos.length),
-    STAT_COUNT: String(L.stats.length), STATS_HTML: L.stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(""),
+    STAT_COUNT: String(L.stats.length), STATS_HTML: L.stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${k.toLowerCase() === "price" && priceTxt ? wasPrice(L) + priceTxt : esc(v)}</dd></div>`).join(""),
     ABOUT_TITLE: esc(L.about.title), ABOUT_LEAD: esc(L.about.lead),
     ABOUT_PARAS: (L.about.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join("\n"),
     ABOUT_MORE: (L.about.more || []).map((p) => `<p>${esc(p)}</p>`).join("\n"),
@@ -200,7 +202,7 @@ for (const L of listings) {
     STANDOUTS: S.standouts.map((x) => `<li data-say>${CHECK_SVG}${esc(x)}</li>`).join(""),
     CHECKS_INTRO: esc(S.checksIntro), CHECKS: S.checks.map(([t, d]) => `<div><dt data-say>${esc(t)}</dt><dd data-say>${esc(d)}</dd></div>`).join(""),
     CLOSING: esc(S.closing), LISTING_URL: L.url,
-    PRICE_LINE: priceTxt ? `<b>${priceTxt}</b> · ` : "",
+    PRICE_LINE: priceTxt ? `${wasPrice(L)}<b>${priceTxt}</b> · ` : "",
     FACTS_LINE: esc([L.type, L.beds && `${L.beds} bd`, L.baths && `${L.baths} ba`, L.sqft && `${L.sqft} sq ft`, `${L.address}, ${L.city}, ${L.state} ${L.zip}`].filter(Boolean).join(" · ")),
     FACTS_NOTE: esc(L.factsNote || "Information deemed reliable but not guaranteed."),
   }));
@@ -230,7 +232,7 @@ const LISTING_CARDS = active.length
       const [label] = STATUS[L.status] || STATUS.active;
       return `<a class="lcard" href="${L.url}">
   <div class="ph"><img src="${L.url}/photos/${esc(L.cardPhoto || "01.jpg")}" alt="${esc(L.address)}" loading="lazy"><span class="pill ${esc(L.status)}">${esc(label)}</span>${L.openHouse ? `<span class="pill" style="top:52px;background:#fff;color:#111111" data-ends="${esc(L.openHouse.ends)}">${esc(L.openHouse.short)}</span>` : ""}</div>
-  <div class="body">${L.showPrice !== false && L.price ? `<div class="price">${usd(L.price)}</div>` : ""}
+  <div class="body">${L.showPrice !== false && L.price ? `<div class="price">${wasPrice(L)}${usd(L.price)}</div>` : ""}
     <div class="addr">${esc(L.address)}</div><div class="city">${esc([L.neighborhood, `${L.city}, ${L.state} ${L.zip}`].filter(Boolean).join(" · "))}</div>
     <div class="facts">${[L.type && `<span><b>${esc(L.type)}</b></span>`, L.beds && `<span><b>${esc(L.beds)}</b> bd</span>`, L.baths && `<span><b>${esc(L.baths)}</b> ba</span>`, L.sqft && `<span><b>${esc(L.sqft)}</b> sq ft</span>`].filter(Boolean).join("")}</div>
     ${active.length === 1 && L.summary ? `<p style="margin:8px 0 0;color:var(--muted)">${esc(L.summary)}</p>` : ""}<span class="go">View this home →</span></div></a>`;
