@@ -14,8 +14,8 @@
   "zip": "93901",
   "neighborhood": "College Manor",
   "type": "Single-family home",
-  "price": 898300,
-  "originalPrice": 899000,
+  "price": 889800,
+  "originalPrice": 898300,
   "showPrice": true,
   "beds": "3",
   "baths": "2",
@@ -29,7 +29,7 @@
   "stats": [
     [
       "Price",
-      "$898,300"
+      "$889,800"
     ],
     [
       "Bedrooms",
